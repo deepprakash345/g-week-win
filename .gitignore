@@ -2,6 +2,7 @@
 .hlx/*
 coverage/*
 logs/*
+*.log
 node_modules/*
 
 helix-importer-ui

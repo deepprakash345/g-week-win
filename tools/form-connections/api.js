@@ -48,7 +48,7 @@ export function createApi({ baseUrl, getToken, fetchFn = (...a) => fetch(...a) }
   }
 
   return {
-    listConnections: ({ org, site }) => call('GET', '/connections', { query: { org, site } })
+    listConnections: ({ org, site }) => call('GET', `/connections/${encodeURIComponent(org)}/${encodeURIComponent(site)}/google-sheet`)
       .then((d) => d?.connections || []),
     startGoogle: ({
       org, site, name, connectionId,

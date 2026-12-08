@@ -37,6 +37,24 @@ describe('form-connections', () => {
   });
 
   describe('api', () => {
+    it('lists Google Sheets connections using encoded tenant path segments', async () => {
+      const calls = [];
+      const connections = [{ id: 'c', name: 'Sheets', status: 'connected' }];
+      const api = createApi({
+        baseUrl: 'https://x.test/',
+        fetchFn: async (url, opts) => {
+          calls.push([url, opts]);
+          return { ok: true, text: async () => JSON.stringify({ connections }) };
+        },
+      });
+      assert.deepStrictEqual(await api.listConnections({
+        org: 'deepprakash345', site: 'g-week-win',
+      }), connections);
+      assert.strictEqual(calls[0][0], 'https://x.test/connections/deepprakash345/g-week-win/google-sheet');
+      assert.strictEqual(calls[0][1].method, 'GET');
+      await api.listConnections({ org: 'org/name', site: 'site name' });
+      assert.strictEqual(calls[1][0], 'https://x.test/connections/org%2Fname/site%20name/google-sheet');
+    });
     it('sends bearer and JSON body and maps errors', async () => {
       const calls = [];
       const fetchFn = async (url, opts) => {
