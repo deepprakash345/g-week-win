@@ -2,7 +2,9 @@ import assert from 'assert';
 import { createApi, ApiError } from '../../../tools/form-connections/api.js';
 import { createMockApi } from '../../../tools/form-connections/mock.js';
 import { connectGoogle, FlowError } from '../../../tools/form-connections/connect-flow.js';
-import { parseTenant, resolveBaseUrl, parseMode } from '../../../tools/form-connections/config.js';
+import {
+  parseTenant, resolveBaseUrl, parseMode, useMock,
+} from '../../../tools/form-connections/config.js';
 
 const tenant = { org: 'o', site: 's' };
 const fakePopup = () => ({
@@ -19,8 +21,14 @@ describe('form-connections', () => {
       assert.strictEqual(parseTenant(''), null);
     });
     it('ignores ?api= override outside localhost', () => {
-      assert.strictEqual(resolveBaseUrl('?api=https://evil.test', 'da.live'), '');
+      assert.strictEqual(resolveBaseUrl('?api=https://evil.test', 'da.live'), 'http://localhost:3003');
       assert.strictEqual(resolveBaseUrl('?api=http://localhost:3001', 'localhost'), 'http://localhost:3001');
+    });
+    it('uses the local collector by default unless mock mode is requested', () => {
+      const baseUrl = resolveBaseUrl('', 'localhost');
+      assert.strictEqual(baseUrl, 'http://localhost:3003');
+      assert.strictEqual(useMock('', baseUrl), false);
+      assert.strictEqual(useMock('?mock=1', baseUrl), true);
     });
     it('defaults to manage mode', () => {
       assert.strictEqual(parseMode(''), 'manage');

@@ -1,4 +1,4 @@
-export const COLLECTOR_BASE_URL = '';
+export const COLLECTOR_BASE_URL = 'http://localhost:3003';
 
 // Hosts allowed to override the collector base URL via ?api=; prevents sending
 // the IMS bearer to an arbitrary URL supplied in a link.
