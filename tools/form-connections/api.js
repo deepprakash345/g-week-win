@@ -52,7 +52,7 @@ export function createApi({ baseUrl, getToken, fetchFn = (...a) => fetch(...a) }
       .then((d) => d?.connections || []),
     startGoogle: ({
       org, site, name, connectionId,
-    }) => call('POST', '/connections/google/start', {
+    }) => call('POST', '/connections/google-sheet/start', {
       body: {
         org, site, name, connectionId,
       },

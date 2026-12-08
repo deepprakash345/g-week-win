@@ -63,7 +63,7 @@ describe('form-connections', () => {
       };
       const api = createApi({ baseUrl: 'https://x.test/', getToken: () => 't', fetchFn });
       await assert.rejects(api.startGoogle({ ...tenant, name: 'n' }), (e) => e instanceof ApiError && e.status === 403 && e.message === 'nope');
-      assert.strictEqual(calls[0][0], 'https://x.test/connections/google/start');
+      assert.strictEqual(calls[0][0], 'https://x.test/connections/google-sheet/start');
       assert.strictEqual(calls[0][1].headers.authorization, 'Bearer t');
     });
     it('reports network failure and treats missing destination as null', async () => {
