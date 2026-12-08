@@ -1,4 +1,4 @@
-export const COLLECTOR_BASE_URL = 'https://d2ea-103-43-112-97.ngrok-free.app';
+export const COLLECTOR_BASE_URL = 'https://9b7b-103-43-112-97.ngrok-free.app';
 
 // Hosts allowed to override the collector base URL via ?api=; prevents sending
 // the IMS bearer to an arbitrary URL supplied in a link.
