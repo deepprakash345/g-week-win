@@ -21,6 +21,14 @@ export default async function init(root = document.getElementById('app')) {
   const mock = useMock(search, baseUrl);
   const mode = parseMode(search);
 
+  if (mode === 'destination' && !mock) {
+    root.replaceChildren(
+      el('h1', {}, 'Form destination'),
+      el('p', { class: 'fc-note', role: 'status' }, 'Form destinations are not supported by this collector. Only site-level Google authorization is available.'),
+    );
+    return;
+  }
+
   let sdk = {};
   if (!mock || params.get('sdk') === '1') sdk = await loadSdk();
   const { context, token } = sdk;

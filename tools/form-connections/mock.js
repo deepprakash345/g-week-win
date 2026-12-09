@@ -24,15 +24,15 @@ export function createMockApi({ delay = 0, autoApproveAfter = 1 } = {}) {
     },
     async startGoogle(t) {
       await wait();
-      if (!t.name && !t.connectionId) throw new ApiError(400, 'Name is required.');
+      if (!t.org || !t.site) throw new ApiError(400, 'Required parameters: org and site');
       seq += 1;
       const id = `att-${seq}`;
-      attempts.set(id, { ...t, polls: 0 });
+      attempts.set(key(t), { ...t, polls: 0 });
       return { attemptId: id, url: `about:blank#mock-google-consent-${id}` };
     },
-    async getAttempt(id) {
+    async getAttempt(t) {
       await wait();
-      const a = attempts.get(id);
+      const a = attempts.get(key(t));
       if (!a) throw new ApiError(404, 'Attempt not found.');
       a.polls += 1;
       if (a.polls <= autoApproveAfter) return { status: 'pending' };
@@ -47,7 +47,7 @@ export function createMockApi({ delay = 0, autoApproveAfter = 1 } = {}) {
           connections.push({
             id: a.connectionId,
             tenant: key(a),
-            name: a.name,
+            name: a.name || 'Google Sheets',
             provider: 'google-sheets',
             status: 'connected',
             scopes: ['https://www.googleapis.com/auth/spreadsheets'],

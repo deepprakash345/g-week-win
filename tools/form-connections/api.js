@@ -1,7 +1,6 @@
 /*
- * Client for the collector service's connection/destination API.
- * All network calls to the backend go through this module. The contract is the
- * working assumption from the plan and must be reconciled with the collector owner.
+ * Client for the collector service's site-level Google connection API.
+ * All network calls to the backend go through this module.
  */
 
 export class ApiError extends Error {
@@ -13,15 +12,11 @@ export class ApiError extends Error {
   }
 }
 
-function qs(params) {
-  return new URLSearchParams(params).toString();
-}
-
 export function createApi({ baseUrl, getToken, fetchFn = (...a) => fetch(...a) }) {
   const base = (baseUrl || '').replace(/\/+$/, '');
 
-  async function call(method, path, { query, body } = {}) {
-    const url = `${base}${path}${query ? `?${qs(query)}` : ''}`;
+  async function call(method, path, { body } = {}) {
+    const url = `${base}${path}`;
     const headers = { accept: 'application/json' };
     const token = await getToken?.();
     if (token) headers.authorization = `Bearer ${token}`;
@@ -49,26 +44,27 @@ export function createApi({ baseUrl, getToken, fetchFn = (...a) => fetch(...a) }
 
   return {
     listConnections: ({ org, site }) => call('GET', `/connections/google-sheet/${encodeURIComponent(org)}/${encodeURIComponent(site)}`)
-      .then((d) => d?.connections || []),
-    startGoogle: ({
-      org, site, name, connectionId,
-    }) => call('POST', '/connections/google-sheet/start', {
-      body: {
-        org, site, name, connectionId,
-      },
-    }),
-    getAttempt: (attemptId) => call('GET', `/connections/attempts/${encodeURIComponent(attemptId)}`),
-    disconnect: ({ org, site, connectionId }) => call('POST', `/connections/${encodeURIComponent(connectionId)}/disconnect`, { body: { org, site } }),
-    validateTarget: ({
-      org, site, connectionId, spreadsheet,
-    }) => call('POST', `/connections/${encodeURIComponent(connectionId)}/targets/validate`, { body: { org, site, spreadsheet } }),
-    getDestination: ({ org, site, formKey }) => call('GET', '/destinations', { query: { org, site, formKey } })
-      .then((d) => d?.destination || null)
-      .catch((e) => {
-        if (e.status === 404) return null;
-        throw e;
+      .then((data) => {
+        if (!Array.isArray(data) || data.length > 1 || data.some((c) => !c
+          || c.type !== 'google-sheet' || typeof c.status !== 'string' || !c.status
+          || typeof c.connectedAt !== 'string' || !Number.isFinite(Date.parse(c.connectedAt)))) {
+          throw new ApiError(502, 'Invalid connections response from the collector.');
+        }
+        return data;
       }),
-    saveDestination: (dest) => call('PUT', '/destinations', { body: dest }),
-    deleteDestination: ({ org, site, formKey }) => call('DELETE', '/destinations', { query: { org, site, formKey } }),
+    startGoogle: async ({ org, site }) => {
+      const data = await call('POST', '/connections/google-sheet/start', { body: { org, site } });
+      let url;
+      try {
+        url = new URL(data?.url);
+      } catch (e) {
+        throw new ApiError(502, 'Invalid Google authorization URL from the collector.');
+      }
+      if (url.protocol !== 'https:' || url.username || url.password) {
+        throw new ApiError(502, 'Invalid Google authorization URL from the collector.');
+      }
+      return { url: url.href };
+    },
+    getAttempt: ({ org, site }) => call('GET', `/connections/google-sheet/currentAttempt/${encodeURIComponent(org)}/${encodeURIComponent(site)}`),
   };
 }

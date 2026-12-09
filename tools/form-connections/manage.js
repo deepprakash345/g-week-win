@@ -13,42 +13,23 @@ export async function renderManage({ root, api, tenant }) {
       root.replaceChildren(el('p', { class: 'fc-error', role: 'alert' }, errorMessage(e)));
       return;
     }
-    const msg = el('p', { class: 'fc-status', role: 'status' });
-    const rows = list.map((c) => {
-      const connected = c.status === 'connected';
-      const actions = [];
-      if (!connected) {
-        actions.push(renderAddConnection({
-          api, tenant, connectionId: c.id, label: 'Reconnect', onConnected: refresh,
-        }));
-      } else {
-        actions.push(el('button', {
-          type: 'button',
-          onclick: async () => {
-            // eslint-disable-next-line no-alert
-            if (!window.confirm(`Disconnect "${c.name}"? Forms using it will stop working with this connection.`)) return;
-            try {
-              const { boundForms = [] } = await api.disconnect({ ...tenant, connectionId: c.id });
-              await refresh();
-              if (boundForms.length) {
-                root.append(el('p', { class: 'fc-status' }, `Forms that used this connection: ${boundForms.join(', ')}`));
-              }
-            } catch (e) {
-              msg.textContent = errorMessage(e);
-            }
-          },
-        }, 'Disconnect'));
-      }
-      return el('li', {}, el('strong', {}, c.name), ' · Google Sheets · ', el('span', { class: `fc-badge ${c.status}` }, connected ? 'Connected' : 'Disconnected'), actions);
-    });
+    const [connection] = list;
 
     root.replaceChildren(
-      el('p', { class: 'fc-note' }, `Connections are shared by authorized authors of ${tenant.org}/${tenant.site}, not private to you.`),
-      list.length ? el('ul', { class: 'fc-list' }, rows) : el('p', {}, 'No connections yet.'),
-      el('h2', {}, 'Add connection'),
-      el('p', { class: 'fc-note' }, 'Google Sheets: requests access to your Google spreadsheets so form data can be saved to a sheet you choose.'),
-      renderAddConnection({ api, tenant, onConnected: refresh }),
-      msg,
+      el('p', { class: 'fc-note' }, `Google Sheets connection for ${tenant.org}/${tenant.site}.`),
+      el('h2', {}, 'Google Sheets'),
+      connection ? el(
+        'p',
+        {},
+        el('span', { class: connection.status === 'connected' ? 'fc-badge connected' : 'fc-badge' }, connection.status),
+        connection.connectedAt ? [' · Connected at ', el('time', { datetime: connection.connectedAt }, connection.connectedAt)] : null,
+      ) : el('p', {}, 'No Google connection yet.'),
+      el('p', { class: 'fc-note' }, connection
+        ? 'Reconnecting replaces the Google connection for this site after authorization succeeds.'
+        : 'Connect Google to authorize access to your spreadsheets for this site.'),
+      renderAddConnection({
+        api, tenant, onConnected: refresh, label: connection ? 'Reconnect Google' : 'Connect Google',
+      }),
     );
   }
   await refresh();
