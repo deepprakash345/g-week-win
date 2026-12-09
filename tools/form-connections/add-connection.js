@@ -1,11 +1,13 @@
 import { el, errorMessage } from './dom.js';
-import { connectGoogle } from './connect-flow.js';
+import { connectConnector } from './connect-flow.js';
 
-/** Starts site-level Google authorization. */
+/** Starts authorization through the connector's normalized API. */
 // eslint-disable-next-line import/prefer-default-export
 export function renderAddConnection({
-  api, tenant, onConnected, label = 'Connect Google',
+  api, tenant, connector, onConnected, reconnect = false,
 }) {
+  const providerName = connector.authName || connector.name;
+  const label = `${reconnect ? 'Reconnect' : 'Connect'} ${providerName}`;
   const status = el('p', { class: 'fc-status', role: 'status' });
   const btn = el('button', { type: 'button', class: 'fc-primary' }, label);
   let controller;
@@ -14,13 +16,15 @@ export function renderAddConnection({
     controller?.abort();
     controller = new AbortController();
     btn.disabled = true;
-    status.textContent = 'Opening Google sign-in…';
-    // connectGoogle opens the popup synchronously before its first await.
-    connectGoogle({
+    status.textContent = `Opening ${providerName} sign-in…`;
+    // Open the popup synchronously before the first await.
+    connectConnector({
       api,
       tenant,
+      providerName,
+      attemptLifetimeMinutes: connector.attemptLifetimeMinutes,
       signal: controller.signal,
-      onStatus: () => { status.textContent = 'Waiting for you to finish in the Google window…'; },
+      onStatus: () => { status.textContent = `Waiting for you to finish in the ${providerName} window…`; },
     }).then(async (id) => {
       status.textContent = 'Connected.';
       await onConnected(id);

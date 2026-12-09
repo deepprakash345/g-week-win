@@ -3,6 +3,12 @@ body {
     margin: 0;
     padding: 24px;
     color: #222;
+    background: #f7f8fa;
+}
+
+#app {
+    max-width: 1120px;
+    margin: 0 auto;
 }
 
 h1 {
@@ -38,6 +44,11 @@ button {
     cursor: pointer;
 }
 
+button:focus-visible {
+    outline: 3px solid #1473e6;
+    outline-offset: 3px;
+}
+
 .fc-primary {
     background: #1473e6;
     color: #fff;
@@ -71,14 +82,55 @@ button {
     color: #c9252d;
 }
 
-.fc-list {
-    list-style: none;
-    padding: 0;
+.fc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
 }
 
-.fc-list li {
-    padding: 8px 0;
-    border-bottom: 1px solid #ddd;
+.fc-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #dfe3e8;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 4%);
+    overflow-wrap: anywhere;
+}
+
+.fc-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.fc-card-heading h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.fc-card-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #e6f4ea;
+    color: #137333;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.fc-card-content {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+.fc-card button {
+    min-height: 36px;
 }
 
 .fc-badge {

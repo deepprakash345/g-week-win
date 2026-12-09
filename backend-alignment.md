@@ -18,6 +18,38 @@ are included. Existing uncommitted polling changes are preserved.
 The supplied backend implements site-level Google authorization, not the
 frontend's full multi-connection and form-destination model.
 
+## Connector extension point
+
+The app renders connector cards from `tools/form-connections/connectors/index.js`.
+Google-specific routes, response validation, metadata, mocks, and the mock-only
+destination view live in `connectors/google-sheet/`. The shared transport
+(`api.js`), popup flow, card renderer, and app shell are provider-neutral.
+
+To add a connector, create its module and import/register its definition in
+`connectors/index.js`. No changes to the shell or card renderer are required.
+A definition contains unique `id`, `name`, `description`, `icon` (short text),
+and `createApi(options)` / `createMockApi()` factories. Optional `authName`
+controls button labels; `attemptLifetimeMinutes` describes the backend's
+attempt lifetime in error messages.
+
+Adapters normalize their backend contract to:
+
+- `listConnections({ org, site })`: an empty array or a single site connection
+  with `status` and optional ISO `connectedAt`.
+- `startConnection({ org, site })`: `{ url }`, validated by the adapter.
+- `getAttempt({ org, site })`: pending, success with `connectionId`, or failed
+  with `error`, as described below.
+
+Factories receive the collector `baseUrl` and `getToken` callback. They can
+reuse `createClient` from `api.js` for authenticated JSON requests and error
+handling while owning their routes and response mapping. Each card owns its
+API instance, loading/error state, retry, and refresh. Shared polling remains
+an immediate first check followed by five-second intervals.
+
+`renderMockDestination` is an optional connector-specific legacy view. Live
+destination mode remains unsupported; the Google mock view is selected by
+`?mock=1&mode=destination&connector=google-sheet`.
+
 ## Verified backend contract
 
 All connection routes use `/connections/google-sheet`. Encode org and site as

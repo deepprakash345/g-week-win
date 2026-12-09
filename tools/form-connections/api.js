@@ -1,6 +1,5 @@
 /*
- * Client for the collector service's site-level Google connection API.
- * All network calls to the backend go through this module.
+ * Shared authenticated collector transport. Connector modules own API contracts.
  */
 
 export class ApiError extends Error {
@@ -12,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-export function createApi({ baseUrl, getToken, fetchFn = (...a) => fetch(...a) }) {
+export function createClient({ baseUrl, getToken, fetchFn = (...a) => fetch(...a) }) {
   const base = (baseUrl || '').replace(/\/+$/, '');
 
   async function call(method, path, { body } = {}) {
@@ -42,29 +41,5 @@ export function createApi({ baseUrl, getToken, fetchFn = (...a) => fetch(...a) }
     return data;
   }
 
-  return {
-    listConnections: ({ org, site }) => call('GET', `/connections/google-sheet/${encodeURIComponent(org)}/${encodeURIComponent(site)}`)
-      .then((data) => {
-        if (!Array.isArray(data) || data.length > 1 || data.some((c) => !c
-          || c.type !== 'google-sheet' || typeof c.status !== 'string' || !c.status
-          || typeof c.connectedAt !== 'string' || !Number.isFinite(Date.parse(c.connectedAt)))) {
-          throw new ApiError(502, 'Invalid connections response from the collector.');
-        }
-        return data;
-      }),
-    startGoogle: async ({ org, site }) => {
-      const data = await call('POST', '/connections/google-sheet/start', { body: { org, site } });
-      let url;
-      try {
-        url = new URL(data?.url);
-      } catch (e) {
-        throw new ApiError(502, 'Invalid Google authorization URL from the collector.');
-      }
-      if (url.protocol !== 'https:' || url.username || url.password) {
-        throw new ApiError(502, 'Invalid Google authorization URL from the collector.');
-      }
-      return { url: url.href };
-    },
-    getAttempt: ({ org, site }) => call('GET', `/connections/google-sheet/currentAttempt/${encodeURIComponent(org)}/${encodeURIComponent(site)}`),
-  };
+  return call;
 }

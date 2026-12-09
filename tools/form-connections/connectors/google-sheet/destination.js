@@ -1,9 +1,9 @@
-import { el, errorMessage } from './dom.js';
-import { renderAddConnection } from './add-connection.js';
+import { el, errorMessage } from '../../dom.js';
+import { renderAddConnection } from '../../add-connection.js';
 
 // eslint-disable-next-line import/prefer-default-export
 export async function renderDestination({
-  root, api, tenant, formKey: initialKey,
+  root, api, tenant, connector, formKey: initialKey,
 }) {
   const state = { formKey: initialKey || '', validated: null };
 
@@ -107,7 +107,9 @@ export async function renderDestination({
       el('h2', {}, 'Google Sheets'),
       connections.length ? el('label', {}, 'Connection', select) : el('p', {}, 'No connected Google account yet. Add one below.'),
       el('h3', {}, 'Add connection'),
-      renderAddConnection({ api, tenant, onConnected: draw }),
+      renderAddConnection({
+        api, tenant, connector, onConnected: draw,
+      }),
       connections.length ? [
         el('label', {}, 'Spreadsheet', sheetInput), validate,
         el('label', {}, 'Tab', tabSelect), info,

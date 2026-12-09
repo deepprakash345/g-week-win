@@ -1,5 +1,5 @@
-/* In-memory mock mirroring the api.js interface, for development and tests. */
-import { ApiError } from './api.js';
+/* In-memory Google Sheets adapter for development and tests. */
+import { ApiError } from '../../api.js';
 
 // eslint-disable-next-line import/prefer-default-export
 export function createMockApi({ delay = 0, autoApproveAfter = 1 } = {}) {
@@ -22,7 +22,7 @@ export function createMockApi({ delay = 0, autoApproveAfter = 1 } = {}) {
       await wait();
       return connections.filter((c) => c.tenant === key(t)).map(pub);
     },
-    async startGoogle(t) {
+    async startConnection(t) {
       await wait();
       if (!t.org || !t.site) throw new ApiError(400, 'Required parameters: org and site');
       seq += 1;
