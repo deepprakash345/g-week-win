@@ -19,7 +19,8 @@ export default async function init(root = document.getElementById('app')) {
   const mock = useMock(search, baseUrl);
   const mode = parseMode(search);
 
-  if (mode === 'destination' && !mock) {
+  const selectedConnector = connectors.find(({ id }) => id === params.get('connector'));
+  if (mode === 'destination' && !mock && !selectedConnector?.renderDestination) {
     root.replaceChildren(
       el('h1', {}, 'Form destination'),
       el('p', { class: 'fc-note', role: 'status' }, 'Form destinations are not supported by this collector. Only site-level connector authorization is available.'),
@@ -47,17 +48,23 @@ export default async function init(root = document.getElementById('app')) {
   root.replaceChildren(header, body);
 
   if (mode === 'destination') {
-    const connectorId = params.get('connector');
-    const connector = connectorId
-      ? connectors.find(({ id }) => id === connectorId)
+    const connector = params.get('connector')
+      ? selectedConnector
       : connectors.find((entry) => entry.renderMockDestination);
-    if (!connector?.renderMockDestination) {
+    const renderDestination = connector?.renderDestination
+      || (mock && connector?.renderMockDestination);
+    if (!renderDestination) {
       body.append(el('p', { class: 'fc-error', role: 'alert' }, 'This connector does not support mock destinations.'));
       return;
     }
     const formKey = params.get('path') || context?.path || '';
-    await connector.renderMockDestination({
-      root: body, api: connector.createMockApi(), tenant, formKey, connector,
+    await renderDestination({
+      root: body,
+      api: mock ? connector.createMockApi()
+        : connector.createApi({ baseUrl, getToken: () => token }),
+      tenant,
+      formKey,
+      connector,
     });
   } else {
     await renderManage({

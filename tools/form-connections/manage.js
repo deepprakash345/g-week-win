@@ -32,16 +32,21 @@ function createConnectorCard(connector, tenant) {
           'Connected at ',
           el('time', { datetime: connection.connectedAt }, connection.connectedAt),
         ) : null,
-        connection ? el('p', { class: 'fc-note' }, 'Reconnecting replaces the connection for this site after authorization succeeds.') : null,
-        renderAddConnection({
-          api, tenant, connector, onConnected: refresh, reconnect: !!connection,
+        connection && !connector.renderConnection ? el('p', { class: 'fc-note' }, 'Reconnecting replaces the connection for this site after authorization succeeds.') : null,
+        (connector.renderConnection || renderAddConnection)({
+          api, tenant, connector, connection, onConnected: refresh, reconnect: !!connection,
         }),
       ].filter(Boolean));
     } catch (e) {
       content.replaceChildren(
-        el('p', { class: 'fc-error', role: 'alert' }, errorMessage(e)),
+        el('p', { class: 'fc-error', role: 'alert' }, connector.renderConnection ? e.message : errorMessage(e)),
         el('button', { type: 'button', onclick: refresh }, 'Retry'),
       );
+      if (connector.renderConnection) {
+        content.append(connector.renderConnection({
+          api, tenant, connector, onConnected: refresh,
+        }));
+      }
     }
   }
 

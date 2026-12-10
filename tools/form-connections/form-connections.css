@@ -146,3 +146,46 @@ button:focus-visible {
 .fc-add {
     margin: 8px 0;
 }
+
+.fc-aep input,
+.fc-aep select,
+.fc-aep-destination input,
+.fc-aep-destination select,
+.fc-access input {
+    max-width: 100%;
+}
+
+.fc-access {
+    margin: 16px 0;
+}
+
+.fc-access summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.fc-aep-fields {
+    min-width: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.fc-mapping-row {
+    border-bottom: 1px solid #dfe3e8;
+    padding-bottom: 12px;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: monospace;
+    padding: 8px;
+}
+
+.fc-confirm input {
+    display: inline-block;
+    width: auto;
+    margin: 0 6px 0 0;
+}

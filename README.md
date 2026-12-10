@@ -41,6 +41,41 @@ npm run lint
 1. Start AEM Proxy: `aem up` (opens your browser at `http://localhost:3000`)
 1. Open the `{repo}` directory in your favorite IDE and start coding :)
 
+## Form connections: AEP hackathon
+
+The DA app at `tools/form-connections.html#/ORG/SITE` displays independent Google
+Sheets and Adobe Experience Platform cards. Use `?mock=1#/ORG/SITE` for an
+in-memory demonstration without a backend; mock state lasts only for this page.
+
+For AEP, expand **Collector access**, enter the collector's dedicated management
+token and select **Unlock collector**. This token is not the AEP client secret
+and is retained only in memory. Configure the collector's site allowlist,
+management token, DynamoDB table, and CORS as described in the collector README.
+The existing DA SDK token is not assumed to be compatible with that demo token.
+
+Select **Connect AEP** and enter the AEP organization ID, OAuth Server-to-Server
+client ID/secret, assigned scopes, and sandbox API name. Token exchange and
+resource-access checks happen on the collector; no OAuth popup is opened.
+Then use **Configure a form** to choose an existing profile schema, dataset,
+authenticated XDM HTTP API dataflow, and scalar field mapping.
+
+Use the action path submitted to the collector, not the page URL. Save the
+destination before explicitly sending a synthetic test. AEP acceptance is not
+immediate dataset/profile visibility. Replacing a connection requires saving
+its form destinations against the new revision. Arrays, repeat panels, files,
+prefill, and AEP resource provisioning are outside this demo.
+
+Direct destination mode:
+`?mode=destination&connector=aep&path=/forms/contact#/ORG/SITE`.
+Live Google destinations remain unsupported. `?api=` overrides are restricted
+to localhost by the existing app configuration.
+
+Focused checks:
+`npx mocha --no-config --no-package --require test/unit/setup-env.js 'test/unit/form-connections/*.test.js'`,
+`npm run lint`, and `npx stylelint tools/form-connections/form-connections.css`.
+See [aep-plan.md](aep-plan.md) for the architecture and
+[aep-issues.md](aep-issues.md) for implementation verification and deployment gaps.
+
 ## Custom Form Components
 
 Create custom form components using the interactive scaffolder:
