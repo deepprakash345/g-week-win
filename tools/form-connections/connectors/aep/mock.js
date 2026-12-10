@@ -35,7 +35,7 @@ export function createMockApi() {
       state(tenant).connection ? [copy(state(tenant).connection)] : []
     ),
     connect: async (tenant, credentials) => {
-      if (['imsOrgId', 'clientId', 'clientSecret', 'scopes', 'sandboxName']
+      if (['imsOrgId', 'clientId', 'clientSecret', 'sandboxName']
         .some((key) => typeof credentials[key] !== 'string' || !credentials[key].trim())) {
         throw new ApiError(400, 'Complete all credential fields.');
       }

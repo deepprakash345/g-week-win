@@ -14,7 +14,6 @@ export function renderConnection({
     ['imsOrgId', 'AEP organization ID', 'text', 'Organization ID from Developer Console'],
     ['clientId', 'Client ID', 'text', 'OAuth Server-to-Server client ID'],
     ['clientSecret', 'Client secret', 'password', 'OAuth Server-to-Server client secret'],
-    ['scopes', 'Scopes', 'text', 'Comma-separated scopes from Developer Console'],
     ['sandboxName', 'Sandbox API name', 'text', 'For example: prod'],
   ].forEach(([name, label, type, placeholder]) => {
     const input = el('input', {

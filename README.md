@@ -54,7 +54,8 @@ management token, DynamoDB table, and CORS as described in the collector README.
 The existing DA SDK token is not assumed to be compatible with that demo token.
 
 Select **Connect AEP** and enter the AEP organization ID, OAuth Server-to-Server
-client ID/secret, assigned scopes, and sandbox API name. Token exchange and
+client ID/secret and sandbox API name. The collector supplies OAuth scopes
+automatically. Token exchange and
 resource-access checks happen on the collector; no OAuth popup is opened.
 Then use **Configure a form** to choose an existing profile schema, dataset,
 authenticated XDM HTTP API dataflow, and scalar field mapping.

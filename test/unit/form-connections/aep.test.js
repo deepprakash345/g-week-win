@@ -13,7 +13,6 @@ const credentials = {
   imsOrgId: 'demo@AdobeOrg',
   clientId: 'test-client',
   clientSecret: 'test-secret',
-  scopes: 'demo-scope',
   sandboxName: 'demo',
 };
 const connection = {
@@ -137,6 +136,7 @@ describe('AEP form connections', () => {
     root.append(renderConnection({ api, tenant, onConnected }));
     getByRole(root, 'button', { name: 'Connect AEP' }).click();
     const form = root.querySelector('form');
+    assert.strictEqual(form.elements.namedItem('scopes'), null);
     Object.entries(credentials).forEach(([key, value]) => { form.elements.namedItem(key).value = value; });
     submit(form);
     assert.strictEqual(getByRole(root, 'button', { name: 'Validate and save' }).disabled, true);
