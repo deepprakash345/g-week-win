@@ -10,7 +10,7 @@ export default {
   id: 'google-sheet',
   name: 'Google Sheets',
   authName: 'Google',
-  icon: 'GS',
+  iconUrl: new URL('../../icons/gsheet.png', import.meta.url).href,
   description: 'Authorize access to Google spreadsheets for this site.',
   attemptLifetimeMinutes: 10,
   createApi: createGoogleSheetsApi,

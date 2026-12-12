@@ -124,6 +124,17 @@ button:focus-visible {
     font-weight: 700;
 }
 
+.fc-card-icon-image {
+    background: transparent;
+}
+
+.fc-card-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
 .fc-card-content {
     margin-top: auto;
     padding-top: 16px;

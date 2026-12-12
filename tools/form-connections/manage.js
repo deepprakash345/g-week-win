@@ -11,7 +11,10 @@ function createConnectorCard(connector, tenant) {
     el(
       'div',
       { class: 'fc-card-heading' },
-      el('span', { class: 'fc-card-icon', 'aria-hidden': 'true' }, connector.icon),
+      el('span', {
+        class: `fc-card-icon${connector.iconUrl ? ' fc-card-icon-image' : ''}`,
+        'aria-hidden': 'true',
+      }, connector.iconUrl ? el('img', { src: connector.iconUrl, alt: '' }) : connector.icon),
       el('h2', { id: titleId }, connector.name),
     ),
     el('p', { class: 'fc-note' }, connector.description),

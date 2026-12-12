@@ -94,7 +94,7 @@ export function createAepApi(options) {
 export default {
   id: 'aep',
   name: 'Adobe Experience Platform',
-  icon: 'AEP',
+  iconUrl: new URL('../../icons/aep.png', import.meta.url).href,
   description: 'Connect this site to AEP and map form submissions to an existing XDM dataset.',
   createApi: createAepApi,
   createMockApi,

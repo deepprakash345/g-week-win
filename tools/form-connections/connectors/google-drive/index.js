@@ -9,7 +9,7 @@ export default {
   id: 'google-drive',
   name: 'Google Drive',
   authName: 'Google Drive',
-  icon: 'GD',
+  iconUrl: new URL('../../icons/gdrive.png', import.meta.url).href,
   description: 'Authorize access to Google Drive files for this site.',
   attemptLifetimeMinutes: 10,
   createApi: createGoogleDriveApi,

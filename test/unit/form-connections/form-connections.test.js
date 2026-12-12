@@ -2,6 +2,7 @@ import assert from 'assert';
 import sinon from 'sinon';
 import { ApiError } from '../../../tools/form-connections/api.js';
 import googleSheets, { createGoogleSheetsApi } from '../../../tools/form-connections/connectors/google-sheet/index.js';
+import connectors from '../../../tools/form-connections/connectors/index.js';
 import { createMockApi } from '../../../tools/form-connections/connectors/google-sheet/mock.js';
 import { connectConnector, FlowError } from '../../../tools/form-connections/connect-flow.js';
 import {
@@ -282,6 +283,30 @@ describe('form-connections', () => {
     const sandbox = sinon.createSandbox();
     afterEach(() => sandbox.restore());
 
+    it('renders the supplied decorative images for Sheets, Drive and AEP cards', async () => {
+      const root = document.createElement('div');
+      await renderManage({
+        root,
+        tenant,
+        connectors: connectors.map((connector) => ({
+          ...connector, api: { listConnections: async () => [] },
+        })),
+      });
+      for (const [id, filename] of [
+        ['google-sheet', 'gsheet.png'], ['google-drive', 'gdrive.png'], ['aep', 'aep.png'],
+      ]) {
+        const icon = root.querySelector(`[data-connector="${id}"] .fc-card-icon`);
+        const image = icon.querySelector('img');
+        assert.strictEqual(
+          image.src,
+          new URL(`../../../tools/form-connections/icons/${filename}`, import.meta.url).href,
+        );
+        assert.strictEqual(image.alt, '');
+        assert.strictEqual(icon.getAttribute('aria-hidden'), 'true');
+        assert.strictEqual(icon.textContent, '');
+      }
+    });
+
     it('renders a site connection without an ID or name and refreshes after reconnect', async () => {
       const clock = sandbox.useFakeTimers();
       const popup = fakePopup();
@@ -469,6 +494,7 @@ describe('form-connections', () => {
       assert.strictEqual(cards.length, 12);
       for (const [index, card] of cards.entries()) {
         assert.strictEqual(card.querySelector('h2').textContent, `Connector ${index}`);
+        assert.strictEqual(card.querySelector('.fc-card-icon').textContent, 'C');
         assert.strictEqual(card.getAttribute('aria-labelledby'), card.querySelector('h2').id);
         assert.strictEqual(card.querySelector('button').textContent, `Connect Connector ${index}`);
       }
