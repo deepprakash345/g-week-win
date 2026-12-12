@@ -44,7 +44,7 @@ npm run lint
 ## Form connections: AEP hackathon
 
 The DA app at `tools/form-connections.html#/ORG/SITE` displays independent Google
-Sheets and Adobe Experience Platform cards. Use `?mock=1#/ORG/SITE` for an
+Sheets, Google Drive, and Adobe Experience Platform cards. Use `?mock=1#/ORG/SITE` for an
 in-memory demonstration without a backend; mock state lasts only for this page.
 
 For AEP, expand **Collector access**, enter the collector's dedicated management
@@ -76,6 +76,28 @@ Focused checks:
 `npm run lint`, and `npx stylelint tools/form-connections/form-connections.css`.
 See [aep-plan.md](aep-plan.md) for the architecture and
 [aep-issues.md](aep-issues.md) for implementation verification and deployment gaps.
+
+## Form connections: Google Drive
+
+Use **Connect Google Drive** to open Google consent, then wait for the card to
+refresh. Reconnecting replaces this site's Drive connection only; the Sheets
+card remains independent. The collector requests `drive.file` scope and offline
+access. Credentials, callback handling, and service-token renewal remain on the
+collector; the app never requests its `/token` endpoint.
+
+The app uses `GET /connections/google-drive/{org}/{site}`,
+`POST /connections/google-drive/start` with `{org,site}`, and
+`GET /connections/google-drive/currentAttempt/{org}/{site}`. Polling success is
+consumed once. Attempts can remain active for ten minutes, including after
+failure; the app's five-minute timeout does not cancel the collector attempt.
+Configure the collector's `GOOGLE_DRIVE_SERVICE_CLIENT_ID`,
+`GOOGLE_DRIVE_SERVICE_CLIENT_SECRET`, `GOOGLE_DRIVE_SERVICE_REDIRECT_URI`,
+and OAuth tables before live use. The redirect URI must end with
+`/connections/google-drive/callback`.
+
+`?mock=1#/ORG/SITE` also includes the Drive card with isolated, in-memory
+connection state. Drive destinations, folder selection, and uploads are not
+implemented by these connection-management endpoints.
 
 ## Custom Form Components
 
