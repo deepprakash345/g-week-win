@@ -27,12 +27,12 @@ describe('form-connections', () => {
       assert.strictEqual(parseTenant(''), null);
     });
     it('ignores ?api= override outside localhost', () => {
-      assert.strictEqual(resolveBaseUrl('?api=https://evil.test', 'da.live'), 'https://9b7b-103-43-112-97.ngrok-free.app');
+      assert.strictEqual(resolveBaseUrl('?api=https://evil.test', 'da.live'), 'https://94ye08ajri.execute-api.ap-south-1.amazonaws.com/vega/forms-collector/1.10.2');
       assert.strictEqual(resolveBaseUrl('?api=http://localhost:3001', 'localhost'), 'http://localhost:3001');
     });
     it('uses the configured collector by default unless mock mode is requested', () => {
       const baseUrl = resolveBaseUrl('', 'localhost');
-      assert.strictEqual(baseUrl, 'https://9b7b-103-43-112-97.ngrok-free.app');
+      assert.strictEqual(baseUrl, 'https://94ye08ajri.execute-api.ap-south-1.amazonaws.com/vega/forms-collector/1.10.2');
       assert.strictEqual(useMock('', baseUrl), false);
       assert.strictEqual(useMock('?mock=1', baseUrl), true);
     });
